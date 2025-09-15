@@ -1,7 +1,7 @@
 import type { User, Post } from './types';
 import { format } from 'date-fns';
 
-const MOCKED_USERS: User[] = [
+let MOCKED_USERS: User[] = [
   {
     id: '1',
     name: 'Elena Rodriguez',
@@ -25,7 +25,7 @@ const MOCKED_USERS: User[] = [
   },
 ];
 
-const MOCKED_POSTS: Post[] = [
+let MOCKED_POSTS: Post[] = [
   {
     id: '1',
     title: 'The Future of Web Development with AI',
@@ -93,7 +93,7 @@ const FAKE_LATENCY = 500;
 
 export const getPosts = async (): Promise<Post[]> => {
   return new Promise(resolve => {
-    setTimeout(() => resolve(MOCKED_POSTS.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())), FAKE_LATENCY);
+    setTimeout(() => resolve([...MOCKED_POSTS].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())), FAKE_LATENCY);
   });
 };
 
@@ -132,3 +132,58 @@ export const getTags = async (): Promise<string[]> => {
 export const formatDate = (dateString: string) => {
   return format(new Date(dateString), "MMMM d, yyyy");
 }
+
+// Mocked logged-in user ID
+const MOCKED_LOGGED_IN_USER_ID = '1';
+
+type PostFormData = Omit<Post, 'id' | 'authorId' | 'createdAt' | 'imageHint'> & { tags: string };
+
+export const createPost = async (data: PostFormData): Promise<Post> => {
+    return new Promise(resolve => {
+        const newPost: Post = {
+            id: String(Date.now()),
+            authorId: MOCKED_LOGGED_IN_USER_ID,
+            createdAt: new Date().toISOString(),
+            title: data.title,
+            content: data.content,
+            imageUrl: data.imageUrl || `https://picsum.photos/seed/post-${Date.now()}/800/600`,
+            imageHint: "random image",
+            tags: data.tags.split(',').map(tag => tag.trim()),
+        };
+        MOCKED_POSTS.unshift(newPost);
+        setTimeout(() => resolve(newPost), FAKE_LATENCY);
+    });
+};
+
+export const updatePost = async (id: string, data: PostFormData): Promise<Post | undefined> => {
+    return new Promise(resolve => {
+        const postIndex = MOCKED_POSTS.findIndex(p => p.id === id);
+        if (postIndex === -1) {
+            setTimeout(() => resolve(undefined), FAKE_LATENCY);
+            return;
+        }
+
+        const updatedPost: Post = {
+            ...MOCKED_POSTS[postIndex],
+            title: data.title,
+            content: data.content,
+            imageUrl: data.imageUrl || MOCKED_POSTS[postIndex].imageUrl,
+            tags: data.tags.split(',').map(tag => tag.trim()),
+        };
+
+        MOCKED_POSTS[postIndex] = updatedPost;
+        setTimeout(() => resolve(updatedPost), FAKE_LATENCY);
+    });
+};
+
+export const deletePost = async (id: string): Promise<boolean> => {
+    return new Promise(resolve => {
+        const postIndex = MOCKED_POSTS.findIndex(p => p.id === id);
+        if (postIndex > -1) {
+            MOCKED_POSTS.splice(postIndex, 1);
+            setTimeout(() => resolve(true), FAKE_LATENCY);
+        } else {
+            setTimeout(() => resolve(false), FAKE_LATENCY);
+        }
+    });
+};

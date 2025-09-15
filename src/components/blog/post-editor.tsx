@@ -29,6 +29,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { createPost, updatePost } from "@/lib/data";
+import { useRouter } from "next/navigation";
 
 const formSchema = z.object({
   title: z.string().min(5, "Title must be at least 5 characters.").max(100),
@@ -43,6 +45,8 @@ type PostEditorProps = {
 
 export function PostEditor({ post }: PostEditorProps) {
   const { toast } = useToast();
+  const router = useRouter();
+  const [isSaving, setIsSaving] = useState(false);
   const [isImproving, setIsImproving] = useState(false);
   const [isSuggesting, setIsSuggesting] = useState(false);
   const [suggestions, setSuggestions] = useState<string>("");
@@ -63,12 +67,38 @@ export function PostEditor({ post }: PostEditorProps) {
   const currentTags = watch("tags");
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
-    toast({
-      title: post ? "Post updated!" : "Post created!",
-      description: "Your post has been successfully saved.",
-    });
-    // In a real app, you would handle form submission to your backend here.
+    setIsSaving(true);
+    try {
+      if (post) {
+        const updatedPost = await updatePost(post.id, values);
+        toast({
+          title: "Post updated!",
+          description: "Your post has been successfully saved.",
+        });
+        if (updatedPost) {
+          router.push(`/posts/${updatedPost.id}`);
+        } else {
+           router.push('/');
+        }
+      } else {
+        const newPost = await createPost(values);
+        toast({
+          title: "Post created!",
+          description: "Your post has been successfully published.",
+        });
+        router.push(`/posts/${newPost.id}`);
+      }
+      router.refresh();
+    } catch (error) {
+      console.error("Failed to save post", error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Failed to save the post. Please try again.",
+      });
+    } finally {
+      setIsSaving(false);
+    }
   }
   
   const handleImproveDraft = async () => {
@@ -186,7 +216,8 @@ export function PostEditor({ post }: PostEditorProps) {
                 )}
               />
 
-              <Button type="submit" size="lg">
+              <Button type="submit" size="lg" disabled={isSaving}>
+                {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {post ? "Save Changes" : "Publish Post"}
               </Button>
             </form>

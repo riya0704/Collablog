@@ -14,12 +14,14 @@ import { UserAvatar } from "@/components/shared/user-avatar";
 import { getUserById } from '@/lib/data';
 import type { User } from '@/lib/types';
 import { useEffect, useState } from 'react';
-import { LogIn, PlusCircle, User as UserIcon } from 'lucide-react';
+import { LogIn, LogOut, PlusCircle, User as UserIcon } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 // Mocked logged-in user ID. In a real app, this would come from an auth context.
 const MOCKED_LOGGED_IN_USER_ID = '1';
 
 export function Header() {
+  const router = useRouter();
   const [currentUser, setCurrentUser] = useState<User | null>(null);
 
   useEffect(() => {
@@ -31,6 +33,13 @@ export function Header() {
     }
     fetchUser();
   }, []);
+  
+  const handleLogout = () => {
+    // In a real app, you'd clear auth tokens here.
+    // For this mock app, we'll just redirect to login.
+    router.push('/login');
+  };
+
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -75,8 +84,8 @@ export function Header() {
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem>
-                  <LogIn className="mr-2 h-4 w-4" />
+                <DropdownMenuItem onClick={handleLogout}>
+                  <LogOut className="mr-2 h-4 w-4" />
                   <span>Log out</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>

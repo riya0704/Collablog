@@ -1,12 +1,28 @@
-import { getPostById, getUserById, formatDate } from '@/lib/data';
-import { notFound } from 'next/navigation';
+'use client';
+
+import { getPostById, getUserById, formatDate, deletePost } from '@/lib/data';
+import { notFound, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { UserAvatar } from '@/components/shared/user-avatar';
 import { TagBadge } from '@/components/blog/tag-badge';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Edit, Trash2 } from 'lucide-react';
+import { ArrowLeft, Edit, Trash2, Loader2 } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
+import { useEffect, useState } from 'react';
+import type { Post, User } from '@/lib/types';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { useToast } from '@/hooks/use-toast';
 
 type PostPageProps = {
   params: {
@@ -14,17 +30,67 @@ type PostPageProps = {
   };
 };
 
-// Mocked logged-in user ID for controlling edit/delete access
 const MOCKED_LOGGED_IN_USER_ID = '1';
 
-export default async function PostPage({ params }: PostPageProps) {
-  const post = await getPostById(params.id);
+export default function PostPage({ params }: PostPageProps) {
+  const router = useRouter();
+  const { toast } = useToast();
+  const [post, setPost] = useState<Post | null>(null);
+  const [author, setAuthor] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [isDeleting, setIsDeleting] = useState(false);
 
-  if (!post) {
-    notFound();
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const postData = await getPostById(params.id);
+        if (!postData) {
+          notFound();
+          return;
+        }
+        setPost(postData);
+
+        const authorData = await getUserById(postData.authorId);
+        setAuthor(authorData || null);
+      } catch (error) {
+        console.error("Failed to fetch post data", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchData();
+  }, [params.id]);
+
+  const handleDelete = async () => {
+    if (!post) return;
+    setIsDeleting(true);
+    try {
+      await deletePost(post.id);
+      toast({
+        title: "Post deleted",
+        description: "Your post has been successfully deleted.",
+      });
+      router.push('/');
+      router.refresh();
+    } catch (error) {
+      console.error("Failed to delete post", error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Failed to delete post. Please try again.",
+      });
+      setIsDeleting(false);
+    }
+  };
+
+  if (loading) {
+    return <div className="container max-w-4xl mx-auto px-4 py-8 md:py-12"><Loader2 className="mx-auto h-8 w-8 animate-spin" /></div>;
   }
 
-  const author = await getUserById(post.authorId);
+  if (!post) {
+    return notFound();
+  }
+  
   const isAuthor = post.authorId === MOCKED_LOGGED_IN_USER_ID;
 
   return (
@@ -85,10 +151,29 @@ export default async function PostPage({ params }: PostPageProps) {
                 Edit
               </Link>
             </Button>
-            <Button variant="destructive">
-              <Trash2 className="mr-2 h-4 w-4" />
-              Delete
-            </Button>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="destructive" disabled={isDeleting}>
+                  {isDeleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Trash2 className="mr-2 h-4 w-4" />}
+                  Delete
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This action cannot be undone. This will permanently delete your post.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction onClick={handleDelete} disabled={isDeleting}>
+                    {isDeleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                    Continue
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </div>
         )}
       </footer>
