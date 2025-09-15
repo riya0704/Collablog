@@ -1,18 +1,18 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import type { Post } from '@/lib/types';
+import type { Post, User } from '@/lib/types';
 import { UserAvatar } from '@/components/shared/user-avatar';
-import { formatDate, getUserById } from '@/lib/data';
+import { formatDate } from '@/lib/data';
 import { TagBadge } from './tag-badge';
+import { Skeleton } from '../ui/skeleton';
 
 type BlogPostCardProps = {
   post: Post;
+  author: User | undefined;
 };
 
-export async function BlogPostCard({ post }: BlogPostCardProps) {
-  const author = await getUserById(post.authorId);
-
+export function BlogPostCard({ post, author }: BlogPostCardProps) {
   return (
     <Link href={`/posts/${post.id}`} className="group">
       <Card className="h-full flex flex-col overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
@@ -49,4 +49,17 @@ export async function BlogPostCard({ post }: BlogPostCardProps) {
       </Card>
     </Link>
   );
+}
+
+
+export function BlogPostCardSkeleton() {
+  return (
+    <div className="flex flex-col space-y-3">
+      <Skeleton className="h-[225px] w-full rounded-xl" />
+      <div className="space-y-2">
+        <Skeleton className="h-4 w-3/4" />
+        <Skeleton className="h-4 w-1/2" />
+      </div>
+    </div>
+  )
 }

@@ -1,14 +1,14 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
-import { BlogPostCard } from '@/components/blog/blog-post-card';
+import { BlogPostCard, BlogPostCardSkeleton } from '@/components/blog/blog-post-card';
 import { TagFilter } from '@/components/blog/tag-filter';
-import { getPosts, getTags } from '@/lib/data';
-import type { Post } from '@/lib/types';
-import { Skeleton } from '@/components/ui/skeleton';
+import { getPosts, getTags, getUsers } from '@/lib/data';
+import type { Post, User } from '@/lib/types';
 
 export default function Home() {
   const [posts, setPosts] = useState<Post[]>([]);
+  const [users, setUsers] = useState<User[]>([]);
   const [tags, setTags] = useState<string[]>([]);
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -16,9 +16,10 @@ export default function Home() {
   useEffect(() => {
     async function fetchData() {
       try {
-        const [postsData, tagsData] = await Promise.all([getPosts(), getTags()]);
+        const [postsData, tagsData, usersData] = await Promise.all([getPosts(), getTags(), getUsers()]);
         setPosts(postsData);
         setTags(tagsData);
+        setUsers(usersData);
       } catch (error) {
         console.error("Failed to fetch data", error);
       } finally {
@@ -28,12 +29,19 @@ export default function Home() {
     fetchData();
   }, []);
 
+  const postsWithAuthors = useMemo(() => {
+    return posts.map(post => {
+      const author = users.find(user => user.id === post.authorId);
+      return { ...post, author };
+    });
+  }, [posts, users]);
+
   const filteredPosts = useMemo(() => {
     if (!selectedTag) {
-      return posts;
+      return postsWithAuthors;
     }
-    return posts.filter(post => post.tags.includes(selectedTag));
-  }, [posts, selectedTag]);
+    return postsWithAuthors.filter(post => post.tags.includes(selectedTag));
+  }, [postsWithAuthors, selectedTag]);
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -49,19 +57,13 @@ export default function Home() {
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="flex flex-col space-y-3">
-              <Skeleton className="h-[225px] w-full rounded-xl" />
-              <div className="space-y-2">
-                <Skeleton className="h-4 w-3/4" />
-                <Skeleton className="h-4 w-1/2" />
-              </div>
-            </div>
+            <BlogPostCardSkeleton key={i} />
           ))}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {filteredPosts.map(post => (
-            <BlogPostCard key={post.id} post={post} />
+            <BlogPostCard key={post.id} post={post} author={post.author} />
           ))}
         </div>
       )}
