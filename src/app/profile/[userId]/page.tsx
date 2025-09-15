@@ -31,7 +31,7 @@ export default async function ProfilePage({ params }: ProfilePageProps) {
       </div>
 
       <header className="flex flex-col sm:flex-row items-center gap-6 sm:gap-8 mb-12">
-        <UserAvatar userId={user.id} className="h-24 w-24 sm:h-32 sm:w-32 text-4xl" />
+        <UserAvatar user={user} className="h-24 w-24 sm:h-32 sm:w-32 text-4xl" />
         <div className="text-center sm:text-left">
           <h1 className="font-headline text-4xl sm:text-5xl font-bold tracking-tight">{user.name}</h1>
           <p className="mt-2 text-lg text-muted-foreground max-w-xl">{user.bio}</p>

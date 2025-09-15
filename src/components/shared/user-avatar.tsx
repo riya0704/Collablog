@@ -1,18 +1,20 @@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { getUserById } from '@/lib/data';
 import type { User } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 type UserAvatarProps = {
-  userId: string;
+  user: User | null;
   className?: string;
 };
 
-export async function UserAvatar({ userId, className }: UserAvatarProps) {
-  const user = await getUserById(userId);
-
+export function UserAvatar({ user, className }: UserAvatarProps) {
   if (!user) {
-    return null;
+    // You might want to render a placeholder or nothing
+    return (
+       <Avatar className={cn(className)}>
+        <AvatarFallback>?</AvatarFallback>
+      </Avatar>
+    );
   }
 
   const fallback = user.name

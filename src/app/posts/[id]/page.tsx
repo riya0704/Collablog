@@ -42,7 +42,7 @@ export default async function PostPage({ params }: PostPageProps) {
         <div className="flex items-center space-x-4 text-muted-foreground">
           {author && (
             <Link href={`/profile/${author.id}`} className="flex items-center space-x-3 group">
-              <UserAvatar userId={author.id} className="h-12 w-12" />
+              <UserAvatar user={author} className="h-12 w-12" />
               <div>
                 <p className="font-semibold text-foreground group-hover:text-primary transition-colors">{author.name}</p>
                 <p className="text-sm">{formatDate(post.createdAt)}</p>

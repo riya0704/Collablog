@@ -32,7 +32,7 @@ export async function BlogPostCard({ post }: BlogPostCardProps) {
             {post.title}
           </CardTitle>
           <div className="flex items-center space-x-3 text-sm text-muted-foreground mb-4">
-            {author && <UserAvatar userId={author.id} />}
+            {author && <UserAvatar user={author} />}
             <div className="flex flex-col">
               <span className="font-medium text-foreground">{author?.name}</span>
               <span>{formatDate(post.createdAt)}</span>
