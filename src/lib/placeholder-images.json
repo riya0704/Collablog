@@ -1,3 +1,58 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "user1-avatar",
+      "description": "Avatar for Elena Rodriguez",
+      "imageUrl": "https://picsum.photos/seed/user1/100/100",
+      "imageHint": "woman portrait"
+    },
+    {
+      "id": "user2-avatar",
+      "description": "Avatar for Marcus Chen",
+      "imageUrl": "https://picsum.photos/seed/user2/100/100",
+      "imageHint": "man portrait"
+    },
+    {
+      "id": "user3-avatar",
+      "description": "Avatar for Aisha Khan",
+      "imageUrl": "https://picsum.photos/seed/user3/100/100",
+      "imageHint": "person smiling"
+    },
+    {
+      "id": "tech-post-1",
+      "description": "Abstract technology background",
+      "imageUrl": "https://picsum.photos/seed/tech-post-1/800/600",
+      "imageHint": "abstract technology"
+    },
+    {
+      "id": "food-post-1",
+      "description": "A plate of Italian food",
+      "imageUrl": "https://picsum.photos/seed/food-post-1/800/600",
+      "imageHint": "italian food"
+    },
+    {
+      "id": "travel-post-1",
+      "description": "A Japanese temple in Kyoto",
+      "imageUrl": "https://picsum.photos/seed/travel-post-1/800/600",
+      "imageHint": "japanese temple"
+    },
+    {
+      "id": "tech-post-2",
+      "description": "Code on a computer screen",
+      "imageUrl": "https://picsum.photos/seed/tech-post-2/800/600",
+      "imageHint": "code screen"
+    },
+    {
+      "id": "food-post-2",
+      "description": "A loaf of sourdough bread",
+      "imageUrl": "https://picsum.photos/seed/food-post-2/800/600",
+      "imageHint": "sourdough bread"
+    },
+    {
+      "id": "travel-post-2",
+      "description": "A scenic landscape in Southeast Asia",
+      "imageUrl": "https://picsum.photos/seed/travel-post-2/800/600",
+      "imageHint": "asian landscape"
+    }
+  ]
 }
