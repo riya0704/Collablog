@@ -77,3 +77,4 @@ This project requires two separate processes to be run in parallel: the Next.js 
 - `public/`: Static assets.
 - `tailwind.config.ts`: Configuration for Tailwind CSS.
 - `next.config.ts`: Configuration for Next.js.
+# Collablog
